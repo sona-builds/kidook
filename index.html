@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Word & Number Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{ text-align:center; font-family:Arial; background:#fff0f5; }
+.box{ font-size:70px; font-weight:900; background:white; border:4px solid black; border-radius:15px; min-height:100px; margin:10px; padding:10px; }
+.wordBox{ text-shadow:3px 3px 0 #ffcc00; }
+.numBox{ text-shadow:3px 3px 0 #87ceeb; }
+.btn{ font-size:22px; padding:10px 14px; margin:4px; border-radius:10px; border:2px solid black; background:white; cursor:pointer; font-weight:bold; }
+.numBtn{ background:#e0f7ff; }
+.action{ background:yellow; font-size:18px; }
+h2{ background:yellow; display:inline-block; padding:5px 15px; border-radius:10px; }
+#myCanvas{ background:white; border:3px solid black; border-radius:12px; touch-action:none; }
+</style>
+</head>
+<body>
+
+<h1>Make Words & Numbers!</h1>
+
+<!-- WORD PART -->
+<h2>1. LETTERS - MAKE WORDS</h2>
+<div id="wordBox" class="box wordBox">_ _ _</div>
+<button class="btn action" onclick="clearWord()">❌ Clear Word</button>
+<button class="btn action" onclick="deleteWord()">⬅️ Delete</button>
+<p><b>Click letters to make word!</b></p>
+<div id="letterBtns"></div>
+
+<hr>
+
+<!-- NUMBER PART -->
+<h2>2. NUMBERS - MAKE NUMBERS</h2>
+<div id="numBox" class="box numBox">_</div>
+<button class="btn action" onclick="clearNum()">❌ Clear Number</button>
+<button class="btn action" onclick="deleteNum()">⬅️ Delete</button>
+<p><b>Click numbers to make 2, 3, 4 digit numbers!</b></p>
+<div id="numberBtns"></div>
+<p>Example: 1 + 2 = 12 &nbsp; | &nbsp; 1 + 2 + 3 = 123 &nbsp; | &nbsp; 1 + 2 + 3 + 4 = 1234</p>
+
+<hr>
+
+<h2>DRAW HERE</h2><br>
+<input type="color" id="myColor" value="#000000"><br><br>
+<canvas id="myCanvas" width="320" height="220"></canvas><br><br>
+<button class="btn" onclick="clearCanvas()">Clear Drawing</button>
+
+<script>
+let word = "";
+let num = "";
+
+function updateWord(){ document.getElementById("wordBox").innerText = word === "" ? "_ _ _" : word; }
+function updateNum(){ document.getElementById("numBox").innerText = num === "" ? "_" : num; }
+
+let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+let lb = document.getElementById("letterBtns");
+letters.forEach(l=>{
+  let b=document.createElement("button"); b.className="btn"; b.innerText=l;
+  b.onclick=()=>{ word += l; updateWord(); };
+  lb.appendChild(b);
+});
+
+let nb = document.getElementById("numberBtns");
+for(let i=0;i<=9;i++){
+  let b=document.createElement("button"); b.className="btn numBtn"; b.innerText=i;
+  b.onclick=()=>{ num += i; updateNum(); };
+  nb.appendChild(b);
+}
+
+function clearWord(){ word=""; updateWord(); }
+function deleteWord(){ word=word.slice(0,-1); updateWord(); }
+function clearNum(){ num=""; updateNum(); }
+function deleteNum(){ num=num.slice(0,-1); updateNum(); }
+
+// Drawing
+let canvas=document.getElementById("myCanvas");
+let ctx=canvas.getContext("2d"); let drawing=false;
+function getXY(e){ let r=canvas.getBoundingClientRect(); return { x:(e.clientX||e.touches[0].clientX)-r.left, y:(e.clientY||e.touches[0].clientY)-r.top }; }
+function drawDot(e){ let p=getXY(e); ctx.fillStyle=document.getElementById("myColor").value; ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill(); }
+canvas.addEventListener("mousedown",e=>{drawing=true; drawDot(e);});
+canvas.addEventListener("mousemove",e=>{ if(drawing) drawDot(e);});
+canvas.addEventListener("mouseup",()=>drawing=false);
+canvas.addEventListener("touchstart",e=>{drawing=true; drawDot(e);});
+canvas.addEventListener("touchmove",e=>{ if(drawing) drawDot(e);});
+canvas.addEventListener("touchend",()=>drawing=false);
+function clearCanvas(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
+</script>
+</body>
+</html>
